@@ -12,7 +12,7 @@ from typing import Any, cast
 from cov import base
 from cov.base import BaseTool, recurse
 from cov.ci import get_base_header, get_report_header
-from cov.excludes import coverage_stats, excludes
+from cov.excludes import coverage_stats, exclude_report, excludes
 from cov.git import get_git_header
 from cov.tools import guess_tool
 
@@ -187,6 +187,8 @@ def gather_coverage(
 
             info.append_as(name.as_posix(), src, coverage=coverage, paths=maps)
 
+    excluded_lines: list[exclude_report] = []
+
     for src in sorted(coverage.keys()):
         lines, functions = coverage[src]
         digest, text_lines = file_md5(maps[src])
@@ -194,10 +196,16 @@ def gather_coverage(
             EXCL_LIST, src, src_dir, text_lines
         )
         excluded_blocks = list(sorted(excluded_blocks))
+        if excluded_blocks:
+            excluded_lines.append(
+                exclude_report.find_lines(lines, excluded_blocks, src, text_lines)
+            )
         excl_stats.erase_lines(lines, excluded_blocks, empties)
         result.append(
             excl_stats.clean_file_report(src, digest, len(text_lines), lines, functions)
         )
+
+    exclude_report.present(excluded_lines)
 
     return result
 
