@@ -3,6 +3,7 @@
 
 import datetime
 import re
+import sys
 
 from cov.base import ENV
 
@@ -97,7 +98,7 @@ def get_service_header():
             continue
         name = header["__name__"]
         del header["__name__"]
-        print(f"Preparing Coveralls for {name}.\n")
+        print(f"Preparing Coveralls for {name}.\n", file=sys.stderr)
         return header
 
     return {}
