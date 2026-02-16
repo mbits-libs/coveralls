@@ -240,7 +240,7 @@ def tool():
 
     out = Path(args.out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
-    print(f"-- Writing {out.relative_to(args.src_dir, walk_up=True)}")
+    print(f"-- Writing {out.relative_to(args.src_dir, walk_up=True)}", file=sys.stderr)
     with out.open("wb") as j:
         text = json.dumps(JSON, ensure_ascii=False, indent=2)
         if not text.endswith("\n"):

@@ -285,5 +285,5 @@ class coverage_stats:
         }
 
     def report(self):
-        print(f"-- Line coverage:      {self.lines}")
-        print(f"-- Function coverage:  {self.functions}")
+        print(f"-- Line coverage:      {self.lines}", file=sys.stderr)
+        print(f"-- Function coverage:  {self.functions}", file=sys.stderr)
