@@ -19,14 +19,14 @@ from cov.tools import guess_tool
 
 def file_md5(path: str | Path):
     m = hashlib.md5()
-    lines = 0
+    rows: list[str] = []
     with open(path, "rb") as f:
         for line in f:
             if line.endswith(b"\r\n"):
                 line = line[:-2] + b"\n"
             m.update(line)
-            lines += 1
-    return (m.hexdigest(), lines)
+            rows.append(line.decode().rstrip())
+    return (m.hexdigest(), rows)
 
 
 def parse_args():
@@ -189,11 +189,14 @@ def gather_coverage(
 
     for src in sorted(coverage.keys()):
         lines, functions = coverage[src]
-        digest, line_count = file_md5(maps[src])
-        excluded_blocks, empties = excludes.find_excl_blocks(EXCL_LIST, src, src_dir)
+        digest, text_lines = file_md5(maps[src])
+        excluded_blocks, empties = excludes.find_excl_blocks(
+            EXCL_LIST, src, src_dir, text_lines
+        )
+        excluded_blocks = list(sorted(excluded_blocks))
         excl_stats.erase_lines(lines, excluded_blocks, empties)
         result.append(
-            excl_stats.clean_file_report(src, digest, line_count, lines, functions)
+            excl_stats.clean_file_report(src, digest, len(text_lines), lines, functions)
         )
 
     return result
