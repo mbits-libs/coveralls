@@ -170,12 +170,14 @@ class excludes:
         )
 
     @staticmethod
-    def find_excl_blocks(markers: list[str], file_name: str, src_dir: Path):
+    def find_excl_blocks(
+        markers: list[str], file_name: str, src_dir: Path, text_lines: list[str]
+    ):
         full_path = src_dir / file_name
         builder = excludes(path=str(full_path), markers=markers)
         try:
-            for line_no, text in enumerate(full_path.read_text().split("\n")):
-                builder.on_line(line_no, text)
+            for line_no, text in enumerate(text_lines):
+                builder.on_line(line_no + 1, text)
 
             builder.after_lines()
         except FileNotFoundError:
