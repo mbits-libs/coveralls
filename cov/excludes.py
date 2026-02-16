@@ -35,6 +35,68 @@ def matches_end(line: str):
 
 
 @dataclass
+class exclude_report_line:
+    line_no: int
+    counter: str
+    text: str
+
+
+def _is_line_excluded(line_no: int, excluded_blocks: list["excl_block"]):
+    for block in excluded_blocks:
+        if block.start <= line_no and line_no <= block.end:
+            return True
+
+    return False
+
+
+@dataclass
+class exclude_report:
+    path: str
+    lines: list[exclude_report_line]
+
+    @staticmethod
+    def find_lines(
+        coverage: dict[int, int],
+        excluded_blocks: list["excl_block"],
+        file_name: str,
+        text_lines: list[str],
+    ):
+        result: list[exclude_report_line] = []
+
+        for line_index, text in enumerate(text_lines):
+            line_no = line_index + 1
+            if not _is_line_excluded(line_no, excluded_blocks):
+                continue
+            cvg = coverage.get(line_no)
+            counter = str(cvg) if cvg is not None else ""
+
+            result.append(exclude_report_line(line_no, counter, text))
+
+        return exclude_report(path=file_name, lines=result)
+
+    @staticmethod
+    def present(excluded_lines: list["exclude_report"]):
+        counter_width = 0
+        for reported_file in excluded_lines:
+            for line in reported_file.lines:
+                counter_width = max(counter_width, len(line.counter))
+
+        for reported_file in excluded_lines:
+            prev = 0
+            first = True
+            for line in reported_file.lines:
+                if first or (line.line_no - prev) > 1:
+                    print(f"-- {reported_file.path}:{line.line_no}", file=sys.stderr)
+
+                first = False
+                prev = line.line_no
+                print(
+                    f"     {line.counter:>{counter_width}} | \033[2;49;30m{line.text}\033[m",
+                    file=sys.stderr,
+                )
+
+
+@dataclass
 class file_ref:
     line_no: int = field(default=0)
     column: int = field(default=0)
