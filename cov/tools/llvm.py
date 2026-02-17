@@ -213,8 +213,7 @@ class LLVM(BaseTool):
 
         bin_dir = self.bin_dir / "bin"
 
-        for root, dirnames, filenames in bin_dir.walk():
-            dirnames[:] = []
+        for root, _, filenames in bin_dir.walk():
             for filename in filenames:
                 if re.match(versioned_target, filename) or filename.endswith(suffix):
                     execs.append(root / filename)
