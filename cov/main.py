@@ -156,6 +156,7 @@ def gather_coverage(
     int_dir: Path,
     dirs: list[Path],
     excl_stats: coverage_stats,
+    debug: bool,
 ):
     result: list[dict] = []
     try:
@@ -205,7 +206,8 @@ def gather_coverage(
             excl_stats.clean_file_report(src, digest, len(text_lines), lines, functions)
         )
 
-    exclude_report.present(excluded_lines)
+    if debug:
+        exclude_report.present(excluded_lines)
 
     return result
 
@@ -244,6 +246,7 @@ def tool():
         int_dir=Path(args.int_dir),
         dirs=dirs,
         excl_stats=excl_stats,
+        debug=args.debug,
     )
 
     out = Path(args.out).resolve()
