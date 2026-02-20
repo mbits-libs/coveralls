@@ -296,6 +296,7 @@ def simple():
         int_dir=Path(args.int_dir),
         dirs=dirs,
         excl_stats=excl_stats,
+        debug=args.debug,
     )
 
     out = Path(args.out).resolve()
