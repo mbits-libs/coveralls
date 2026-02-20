@@ -250,7 +250,7 @@ if (${COVERALLS_PREFIX}COVERALLS)
 
 		add_custom_target(${COVERALLS_PREFIX}coveralls_upload
 			# Upload the JSON to coveralls.
-			COMMAND ${CURL_EXECUTABLE} -S -F "json_file=@${__OUTPUT}" https://coveralls.io/api/v1/jobs
+			COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/.flow/flow.py" coveralls "--upload=${__OUTPUT}"
 
 			DEPENDS ${COVERALLS_PREFIX}coveralls_generate
 
