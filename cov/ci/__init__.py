@@ -61,10 +61,11 @@ def github_header():
 
     match = re.match(r"^refs\/pull\/(\d+)", ENV("GITHUB_REF", ""))
     pull_request = match[1] if match else None
+    pr_comment = f" (PR#{pull_request})" if match else ""
 
     return {
         "__name__": (
-            f"GitHub job {ENV("GITHUB_JOB")} #{ENV("GITHUB_RUN_NUMBER")} (PR#{pull_request})"
+            f"GitHub job {ENV("GITHUB_JOB")} #{ENV("GITHUB_RUN_NUMBER")}{pr_comment}"
         ),
         "service_name": "github",
         "repo_name": ENV("GITHUB_REPOSITORY"),
