@@ -191,20 +191,26 @@ def gather_coverage(
     excluded_lines: list[exclude_report] = []
 
     for src in sorted(coverage.keys()):
-        lines, functions = coverage[src]
-        digest, text_lines = file_md5(maps[src])
-        excluded_blocks, empties = excludes.find_excl_blocks(
-            EXCL_LIST, src, src_dir, text_lines
-        )
-        excluded_blocks = list(sorted(excluded_blocks))
-        if excluded_blocks:
-            excluded_lines.append(
-                exclude_report.find_lines(lines, excluded_blocks, src, text_lines)
+        try:
+            lines, functions = coverage[src]
+            digest, text_lines = file_md5(maps[src])
+            excluded_blocks, empties = excludes.find_excl_blocks(
+                EXCL_LIST, src, src_dir, text_lines
             )
-        excl_stats.erase_lines(lines, excluded_blocks, empties)
-        result.append(
-            excl_stats.clean_file_report(src, digest, len(text_lines), lines, functions)
-        )
+            excluded_blocks = list(sorted(excluded_blocks))
+            if excluded_blocks:
+                excluded_lines.append(
+                    exclude_report.find_lines(lines, excluded_blocks, src, text_lines)
+                )
+            excl_stats.erase_lines(lines, excluded_blocks, empties)
+            result.append(
+                excl_stats.clean_file_report(
+                    src, digest, len(text_lines), lines, functions
+                )
+            )
+        except FileNotFoundError:
+            # File has been deleted/moved, but the stats file remained
+            pass
 
     if debug:
         exclude_report.present(excluded_lines)
