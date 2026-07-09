@@ -141,7 +141,10 @@ def build_job_flag_name(props: dict[str, Any]) -> str:
         if parent is None or child is None:
             continue
         if "{}" not in fmt and isinstance(child, bool):
-            child = fmt
+            if child:
+                child = fmt
+            else:
+                child = ""
         else:
             child = fmt.format(child)
         props[parent_key] = f"{parent}{child}"
