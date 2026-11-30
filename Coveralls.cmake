@@ -170,6 +170,11 @@ if (${COVERALLS_PREFIX}COVERALLS)
 		set(JOIN_DIRS "${JOIN_DIRS}${DIR_NAME}")
 	endforeach()
 
+	set(JOIN_RULES)
+	foreach(RULE ${${COVERALLS_PREFIX}COVERALLS_RULES})
+		list(APPEND JOIN_RULES --rule "${RULE}")
+	endforeach()
+
 	set(JOIN_IGNORE_FILES)
 	foreach(FILE_MASK ${${COVERALLS_PREFIX}COVERALLS_IGNORE_FILES})
 		set(JOIN_IGNORE_FILES ${JOIN_IGNORE_FILES} --ignore-file "${FILE_MASK}")
@@ -189,6 +194,7 @@ if (${COVERALLS_PREFIX}COVERALLS)
 				--dirs "${JOIN_DIRS}"
 				--out "${__OUTPUT}"
 				${__DEBUG}
+				${JOIN_RULES}
 				${JOIN_IGNORE_FILES}
 			DEPENDS
 				${COVERALLS_PREFIX}coveralls_test
@@ -210,6 +216,7 @@ if (${COVERALLS_PREFIX}COVERALLS)
 				--dirs "${JOIN_DIRS}"
 				--out "${__OUTPUT}"
 				${__DEBUG}
+				${JOIN_RULES}
 				${JOIN_IGNORE_FILES}
 			DEPENDS
 				${COVERALLS_PREFIX}coveralls_test
@@ -230,6 +237,7 @@ if (${COVERALLS_PREFIX}COVERALLS)
 				--dirs "${JOIN_DIRS}"
 				--out "${__OUTPUT}"
 				${__DEBUG}
+				${JOIN_RULES}
 				${JOIN_IGNORE_FILES}
 			DEPENDS
 				${COVERALLS_PREFIX}coveralls_test

@@ -76,6 +76,23 @@ or more explicit:
 [...] -DCOVERALLS=ON -DCOVERALLS_UPLOAD=OFF [...]
 ```
 
+### Excluded lines
+
+Lines marked with `GCOV_EXCL_LINE`, or put between `GCOV_EXCL_START` and `GCOV_EXCL_STOP` (also with `LCOV_` and `GRCOV_` prefixes), are left out of the report. A function with no lines left is left out as well.
+
+Some lines can be found without the markers. List the rules finding them in the **COVERALLS_RULES** variable (with the same prefix as the options), before including the script:
+
+```cmake
+set(COVERALLS_RULES exception-braces virtual-defaults)
+```
+
+| Rule | Excludes |
+| ---- | -------- |
+| `exception-braces` | a missed line holding only a closing brace, after a `return`, `co_return` or `throw`, which ran; GCC gives it the code destroying the locals, run only when an exception leaves the scope |
+| `virtual-defaults` | a `virtual` function with a body (not an `override` or `final`), with none of its lines run; the default of an interface, which every implementation replaces |
+
+The rules are described in [cov/rules.py](cov/rules.py). The script passes each of them as `--rule <name>` to `coveralls.py`.
+
 ### Targets
 
 | Target | Depends On | Comment |
