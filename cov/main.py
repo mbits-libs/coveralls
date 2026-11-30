@@ -14,6 +14,7 @@ from cov.base import BaseTool, recurse
 from cov.ci import get_base_header, get_report_header
 from cov.excludes import coverage_stats, exclude_report, excludes
 from cov.git import get_git_header
+from cov.rules import RULES, find_rule_blocks
 from cov.tools import guess_tool
 
 
@@ -69,6 +70,15 @@ def parse_args():
     )
     parser.add_argument(
         "--out", metavar="JSON", required=True, help="output JSON file for Coveralls"
+    )
+    parser.add_argument(
+        "--rule",
+        metavar="NAME",
+        action="append",
+        choices=sorted(RULES.keys()),
+        default=[],
+        help="excludes the lines found by the rule, as GCOV_EXCL_LINE would; "
+        f"one of: {', '.join(sorted(RULES.keys()))}",
     )
     parser.add_argument(
         "--debug",
@@ -160,6 +170,7 @@ def gather_coverage(
     dirs: list[Path],
     excl_stats: coverage_stats,
     debug: bool,
+    rules: list[str],
 ):
     result: list[dict] = []
     try:
@@ -200,6 +211,7 @@ def gather_coverage(
             excluded_blocks, empties = excludes.find_excl_blocks(
                 EXCL_LIST, src, src_dir, text_lines
             )
+            excluded_blocks.extend(find_rule_blocks(rules, lines, text_lines))
             excluded_blocks = list(sorted(excluded_blocks))
             if excluded_blocks:
                 excluded_lines.append(
@@ -256,6 +268,7 @@ def tool():
         dirs=dirs,
         excl_stats=excl_stats,
         debug=args.debug,
+        rules=args.rule,
     )
 
     out = Path(args.out).resolve()
@@ -306,6 +319,7 @@ def simple():
         dirs=dirs,
         excl_stats=excl_stats,
         debug=args.debug,
+        rules=args.rule,
     )
 
     out = Path(args.out).resolve()
